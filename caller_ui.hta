@@ -17,13 +17,14 @@
   TOPMOST='yes'
 />
 <style>
-html, body { height: 100%; }
+html, body { height: auto; margin:0,overflow:hidden}
 * { box-sizing: border-box !important; }
-body { font-family: Segoe UI, Tahoma, Arial, sans-serif; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-h3 { margin-bottom: 20px; color: white; text-align: center; font-size: 16px; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
-.caller { margin: 6px 0 16px; color: #f7f7f9; text-align: center; font-size: 14px; }
+body {font-family: Segoe UI, Tahoma, Arial, sans-serif;display: flex;flex-direction: column;justify-content: center;align-items: center;background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);background-attachment: fixed; /* ensures full coverage */
+}
+h3 { margin-bottom: 20px; margin-top: 100px; color: white; text-align: center; font-size: 20px; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+.caller { margin: 6px 0 16px; color: #f7f7f9; text-align: center; font-size: 16px; }
 .row { text-align: center; margin: 10px 0; }
-button { width: 160px; height: 70px; margin: 8px; font-size: 15px; font-weight: bold; cursor: pointer; border: 2px solid #4a4a4a; background: #fff; border-radius: 12px; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.10); color: #222; outline: none; position: relative; overflow: hidden; }
+button { width: 160px; height: 70px; margin: 8px; font-size: 16px; font-weight: bold; cursor: pointer; border: 2px solid #4a4a4a; background: #fff; border-radius: 12px; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.10); color: #222; outline: none; position: relative; overflow: hidden; }
 button:focus { border-color: #005fcc; box-shadow: 0 0 0 3px #b3d4fc; z-index: 1; }
 button:hover { background: #e6e6fa; color: #222; border-color: #764ba2; }
 button:active { background: #d1c4e9; color: #222; }
@@ -36,16 +37,13 @@ button:active { background: #d1c4e9; color: #222; }
 <h3 id='titleText'>MicroSIP Caller Lookup</h3>
 <div id='callerText' class='caller' role='status' aria-live='polite'></div>
 <div class='row'>
-<button onclick='openWHMCS()'>WHMCS</button><button onclick='openChatwoot()'>Chatwoot</button>
-</div>
-<div class='row'>
-<button id='btnAll' onclick='openBoth()'>Open Both</button>
+<button onclick='openUnichat()'>Find in Unichat</button>
 </div>
 <script type='text/javascript'>
 (function() {
-    window.resizeTo(500, 450);
-    var x = (screen.width - 500) / 2;
-    var y = (screen.height - 450) / 2;
+    window.resizeTo(700, 480);
+    var x = (screen.width - 700) / 2;
+    var y = (screen.height - 480) / 2;
     window.moveTo(x, y);
     // Prefer query string (?caller=) to get the number, fallback to external arguments
     function getQueryParam(name) {
@@ -69,16 +67,13 @@ button:active { background: #d1c4e9; color: #222; }
     if (callerEl) {
         callerEl.innerText = callerArg ? ('Caller: ' + callerArg) : '';
     }
-    window.whmcsUrl = 'https://account.alpha.net.bd/caller.php?cid=' + encodeURIComponent(callerArg || '');
-    window.chatwootUrl = 'https://app.unichat.com.bd/app/accounts/1/contacts?search=' + encodeURIComponent(callerArg || '');
+    window.unichatUrl = 'https://app.unichat.com.bd/app/accounts/1/contacts?search=' + encodeURIComponent(callerArg || '');
 })();
-function openWHMCS() { openURL(window.whmcsUrl); }
-function openChatwoot() { openURL(window.chatwootUrl); }
+function openUnichat() { openURL(window.unichatUrl); }
 function openBoth() {
     try {
         var shell = new ActiveXObject('WScript.Shell');
-        shell.Run('rundll32 url.dll,FileProtocolHandler "' + window.whmcsUrl + '"', 1, false);
-        shell.Run('rundll32 url.dll,FileProtocolHandler "' + window.chatwootUrl + '"', 1, false);
+        shell.Run('rundll32 url.dll,FileProtocolHandler "' + window.unichatUrl + '"', 1, false);
         window.close();
     } catch (e) {
         alert('Error opening URLs: ' + e.message);
