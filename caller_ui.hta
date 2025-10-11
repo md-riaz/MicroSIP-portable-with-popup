@@ -21,6 +21,7 @@ html, body { height: 100%; }
 * { box-sizing: border-box !important; }
 body { font-family: Segoe UI, Tahoma, Arial, sans-serif; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
 h3 { margin-bottom: 20px; color: white; text-align: center; font-size: 16px; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+.caller { margin: 6px 0 16px; color: #f7f7f9; text-align: center; font-size: 14px; }
 .row { text-align: center; margin: 10px 0; }
 button { width: 160px; height: 70px; margin: 8px; font-size: 15px; font-weight: bold; cursor: pointer; border: 2px solid #4a4a4a; background: #fff; border-radius: 12px; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.10); color: #222; outline: none; position: relative; overflow: hidden; }
 button:focus { border-color: #005fcc; box-shadow: 0 0 0 3px #b3d4fc; z-index: 1; }
@@ -33,6 +34,7 @@ button:active { background: #d1c4e9; color: #222; }
 </head>
 <body>
 <h3 id='titleText'>MicroSIP Caller Lookup</h3>
+<div id='callerText' class='caller' role='status' aria-live='polite'></div>
 <div class='row'>
 <button onclick='openWHMCS()'>WHMCS</button><button onclick='openChatwoot()'>Chatwoot</button>
 </div>
@@ -45,15 +47,17 @@ button:active { background: #d1c4e9; color: #222; }
     var x = (screen.width - 500) / 2;
     var y = (screen.height - 450) / 2;
     window.moveTo(x, y);
-    var argsArray = [];
-    try {
-        argsArray = new VBArray(window.external.Arguments).toArray();
-    } catch (e) {
-        argsArray = [];
+    // Prefer query string (?caller=) to get the number, fallback to external arguments
+    function getQueryParam(name) {
+        var m = new RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
+        return m && m[1] ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
     }
-    var callerArg = argsArray.length > 0 ? argsArray[0] : '';
-    var whmcsArg = argsArray.length > 1 ? argsArray[1] : '';
-    var chatwootArg = argsArray.length > 2 ? argsArray[2] : '';
+    var callerArg = getQueryParam('caller');
+    if (!callerArg) {
+        var argsArray = [];
+        try { argsArray = new VBArray(window.external.Arguments).toArray(); } catch (e) { argsArray = []; }
+        callerArg = argsArray.length > 0 ? String(argsArray[0]) : '';
+    }
     var baseTitle = 'MicroSIP Caller Lookup';
     var displayTitle = callerArg ? baseTitle + ' - ' + callerArg : baseTitle;
     document.title = displayTitle;
@@ -61,12 +65,25 @@ button:active { background: #d1c4e9; color: #222; }
     if (titleEl) {
         titleEl.innerText = displayTitle;
     }
-    window.whmcsUrl = whmcsArg || 'https://account.alpha.net.bd/caller.php?cid=' + encodeURIComponent(callerArg);
-    window.chatwootUrl = chatwootArg || 'https://cwt.mdriaz.com.bd/app/accounts/1/contacts?search=' + encodeURIComponent(callerArg);
+    var callerEl = document.getElementById('callerText');
+    if (callerEl) {
+        callerEl.innerText = callerArg ? ('Caller: ' + callerArg) : '';
+    }
+    window.whmcsUrl = 'https://account.alpha.net.bd/caller.php?cid=' + encodeURIComponent(callerArg || '');
+    window.chatwootUrl = 'https://app.unichat.com.bd/app/accounts/1/contacts?search=' + encodeURIComponent(callerArg || '');
 })();
 function openWHMCS() { openURL(window.whmcsUrl); }
 function openChatwoot() { openURL(window.chatwootUrl); }
-function openBoth() { openURL(window.whmcsUrl); setTimeout(function () { openURL(window.chatwootUrl); }, 100); }
+function openBoth() {
+    try {
+        var shell = new ActiveXObject('WScript.Shell');
+        shell.Run('rundll32 url.dll,FileProtocolHandler "' + window.whmcsUrl + '"', 1, false);
+        shell.Run('rundll32 url.dll,FileProtocolHandler "' + window.chatwootUrl + '"', 1, false);
+        window.close();
+    } catch (e) {
+        alert('Error opening URLs: ' + e.message);
+    }
+}
 function openURL(url) {
     try {
         var shell = new ActiveXObject('WScript.Shell');
