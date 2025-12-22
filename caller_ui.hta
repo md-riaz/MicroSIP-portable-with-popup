@@ -67,7 +67,7 @@ button:active { background: #d1c4e9; color: #222; }
     if (callerEl) {
         callerEl.innerText = callerArg ? ('Caller: ' + callerArg) : '';
     }
-    window.unichatUrl = 'https://app.unichat.com.bd/app/accounts/1/contacts?search=' + encodeURIComponent(callerArg || '');
+    window.unichatUrl = 'https://app.unichat.com.bd/app/accounts/1/search?q=' + encodeURIComponent(callerArg || '');
 })();
 function openUnichat() { openURL(window.unichatUrl); }
 function openBoth() {
